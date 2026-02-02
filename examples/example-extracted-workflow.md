@@ -37,7 +37,7 @@ web_bundle: false
 ## INITIALIZATION SEQUENCE
 
 ### 1. Configuration Loading
-Load config from {project-root}/_bmad/bmb/config.yaml
+Load config from a user-provided path (or prompt for required values)
 
 ### 2. First Step Execution
 Load, read fully, execute `./steps-c/step-01-init.md`

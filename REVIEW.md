@@ -2,7 +2,7 @@
 
 ## Prompt chain that created this
 
-Reference the contents of /Users/joon/.claude/skills/claudeception and @_bmad/bmb/workflows/workflow/workflow.md.
+Reference the contents of /Users/joon/.claude/skills/claudeception and the embedded BMB workflow builder stored in `data/embedded-bmb-workflow-builder.md`.
 I want you to first fully understand both concepts, `claudeception` and `bmb workflows`.
 Use 2 opus suabagents for this task and make sure the subagents provide you with a comprehensive analysis.
 After you fully understand what those 2 do, lmk
@@ -29,7 +29,9 @@ A Claude Code skill that extracts workflow patterns from conversations and gener
 
 ```
 ~/.claude/skills/bmadception/
-├── SKILL.md                              # Main skill definition
+├── SKILL.md                              # Index only (points to steps)
+├── steps/                                # Ordered execution steps
+├── data/                                 # Embedded standards/templates
 ├── resources/
 │   ├── extraction-prompts.md             # Self-reflection prompts for extraction
 │   └── classification-criteria.md        # Decision matrix for auto-classification
@@ -50,20 +52,19 @@ A Claude Code skill that extracts workflow patterns from conversations and gener
 1. Extract process steps from conversation
 2. Auto-classify (doc-producing?, continuable?, complexity)
 3. Ask for workflow name only
-4. Generate BMB-compatible files to `{bmb_creations_output_folder}/workflows/{name}/`
+4. Generate BMB-compatible files to `{workflow_output_root}/workflows/{name}/`
 5. Present summary
 
 ### Guided Flow
 1. Extract same context as YOLO
-2. Write pre-seeded plan to `{bmb_creations_output_folder}/workflow-drafts/`
+2. Write pre-seeded plan to `{workflow_output_root}/workflow-drafts/`
 3. Instruct user to run `/workflow` with the context
 
 ## Key Dependencies
 
-- **BMB config**: `{project-root}/_bmad/bmb/config.yaml` for paths
-- **BMB templates**:
-  - `_bmad/bmb/workflows/workflow/templates/workflow-template.md`
-  - `_bmad/bmb/workflows/workflow/templates/step-template.md`
+- **Embedded builder**: `data/embedded-bmb-workflow-builder.md`
+- **Embedded standards/templates**: `data/embedded-standards-and-templates.md`
+- **Config values**: resolved via user-provided path or direct prompts
 
 ## Quality Gates (Pre-Extraction)
 
@@ -79,8 +80,8 @@ A Claude Code skill that extracts workflow patterns from conversations and gener
 - [ ] Frontmatter has: name, description, author, version, allowed-tools
 - [ ] Description includes trigger conditions for semantic matching
 - [ ] Mode selection logic documented
-- [ ] Both YOLO and Guided flows fully specified
-- [ ] BMB template paths correct
+- [ ] Both YOLO and Guided flows fully specified via step files
+- [ ] SKILL.md is index-only and points to `steps/step-01-init.md`
 - [ ] Output paths use config variables (not hardcoded)
 
 ### Resource Files
@@ -99,11 +100,11 @@ A Claude Code skill that extracts workflow patterns from conversations and gener
 |--------|--------------|
 | `/workflow` | Guided mode hands off to this |
 | `claudeception` | Sibling skill (knowledge vs process extraction) |
-| BMB config | Required for path resolution |
-| BMB templates | Used for file generation |
+| Embedded builder | Used for folder-independent guidance |
+| Embedded templates | Used for file generation |
 
 ## Known Limitations
 
-- Requires BMB to be set up in project (`_bmad/bmb/config.yaml`)
+- Requires user-provided config values if no config file is available
 - YOLO mode may miss nuances that Guided mode catches
 - Minimum conversation threshold is advisory, not enforced
