@@ -40,7 +40,7 @@ web_bundle: false
 Load config from {project-root}/_bmad/bmb/config.yaml
 
 ### 2. First Step Execution
-Load, read fully, execute `./steps/step-01-init.md`
+Load, read fully, execute `./steps-c/step-01-init.md`
 ```
 
 ## Generated Step File Example
@@ -50,13 +50,8 @@ Load, read fully, execute `./steps/step-01-init.md`
 name: 'step-02-requirements'
 description: 'Gather endpoint requirements'
 
-thisStepFile: './step-02-requirements.md'
 nextStepFile: './step-03-create-route.md'
-workflow*path: '{bmb_creations_output_folder}/workflows/api-endpoint-setup'
-workflowFile: '{workflow_path}/workflow.md'
 outputFile: '{output_folder}/endpoint-spec-{project_name}.md'
-advancedElicitationTask: '{project-root}/_bmad/core/workflows/advanced-elicitation/workflow.xml'
-partyModeWorkflow: '{project-root}/_bmad/core/workflows/party-mode/workflow.md'
 ---
 
 # Step 2: Requirements

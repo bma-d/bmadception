@@ -154,6 +154,11 @@ Required variables:
 - `document_output_language` → for templates
 - `user_name` and `communication_language` → for workflow execution
 
+**If `project_name` is missing from config:**
+- Ask user for a `project_name` (kebab-case recommended).
+- If user declines, default to `basename({project-root})` and call this out in the summary.
+- Do **not** write back to config unless the user explicitly asks.
+
 ### Step 5: Generate Files
 
 Output location: `{bmb_creations_output_folder}/workflows/{workflow-name}/`
@@ -163,9 +168,9 @@ Output location: `{bmb_creations_output_folder}/workflows/{workflow-name}/`
 1. **workflow.md** - Main workflow definition using template:
    `{project-root}/_bmad/bmb/workflows/workflow/templates/workflow-template.md`
 
-2. **steps/** (create-only) **or** **steps-c/steps-v/steps-e/** (tri-modal) - use correct step naming based on continuability and lifecycle:
+2. **steps-c/** (create-only) **or** **steps-c/steps-v/steps-e/** (tri-modal) - use correct step naming based on continuability and lifecycle:
 
-   **If triModal == true:**
+  **If triModal == true:**
    - Follow `{project-root}/_bmad/bmb/workflows/workflow/data/trimodal-workflow-structure.md` for routing and folder layout.
    - Create `steps-c/`, `steps-v/`, `steps-e/` (and `data/` if shared references are needed).
    - workflow.md must include **mode determination** and route to:
@@ -174,28 +179,29 @@ Output location: `{bmb_creations_output_folder}/workflows/{workflow-name}/`
      - edit: `steps-e/step-01-assess.md`
    - Use `step-template.md` for create/edit steps, and validation patterns from `step-type-patterns.md` for validate steps.
    - Ensure cross-mode references (e.g., create/edit → validate, edit → conversion) use frontmatter variables as in trimodal guide.
+   - If `continuable == true`, create-mode uses continuable init/01b **inside** `steps-c/`. Edit/validate are typically single-session unless explicitly needed.
 
-   **If triModal == false (create-only):**
-   - Generate steps in `steps/` as below.
+  **If triModal == false (create-only):**
+  - Generate steps in `steps-c/` as below.
 
-   **If continuable == true:**
-   - `steps/step-01-init.md` using template:
+  **If continuable == true:**
+  - `steps-c/step-01-init.md` using template:
      `{project-root}/_bmad/bmb/workflows/workflow/templates/step-01-init-continuable-template.md`
-   - `steps/step-01b-continue.md` using template:
+  - `steps-c/step-01b-continue.md` using template:
      `{project-root}/_bmad/bmb/workflows/workflow/templates/step-1b-template.md`
-   - `steps/step-02-{name}.md` through `steps/step-{N}-{name}.md` using:
+  - `steps-c/step-02-{name}.md` through `steps-c/step-{N}-{name}.md` using:
      `{project-root}/_bmad/bmb/workflows/workflow/templates/step-template.md`
-   - If not doc-producing, still create a minimal session log using:
+  - If not doc-producing, still create a minimal session log using:
      `{project-root}/_bmad/bmb/workflows/workflow/templates/minimal-output-template.md`
 
-   **If continuable == false:**
-   - If doc-producing: `steps/step-01-{name}.md` through `steps/step-{N}-{name}.md` using:
+  **If continuable == false:**
+  - If doc-producing: `steps-c/step-01-{name}.md` through `steps-c/step-{N}-{name}.md` using:
      `{project-root}/_bmad/bmb/workflows/workflow/templates/step-template.md`
-   - If **not** doc-producing: create a **lightweight init step** to ensure `{outputFile}` exists:
-     - `steps/step-01-init.md` (based on `step-type-patterns.md` “Init Step (Non-Continuable)”)
-     - Create output from `minimal-output-template.md`
-     - Auto-proceed to `steps/step-02-{name}.md`
-     - Remaining steps start at step-02 using `step-template.md`
+  - If **not** doc-producing: create a **lightweight init step** to ensure `{outputFile}` exists:
+    - `steps-c/step-01-init.md` (based on `step-type-patterns.md` “Init Step (Non-Continuable)”)
+    - Create output from `minimal-output-template.md`
+    - Auto-proceed to `steps-c/step-02-{name}.md`
+    - Remaining steps start at step-02 using `step-template.md`
 
 3. **templates/** - If doc-producing, create output templates (use minimal-output-template.md when unsure)
 
@@ -206,6 +212,7 @@ Output location: `{bmb_creations_output_folder}/workflows/{workflow-name}/`
   - `nextStepFile: './step-[N+1]-[name].md'`
   - `altStepFile: './step-[Y]-[name].md'` (only if branching)
 - Ensure menu logic references `{nextStepFile}` (not `{nextStep{N+1}}`).
+- Enforce `frontmatter-standards.md`: no `{workflow_path}`/`workflow*path`, no unused variables, and only relative paths within the workflow folder.
 
 ### Step 6: Present Summary
 
@@ -215,10 +222,10 @@ Output location: `{bmb_creations_output_folder}/workflows/{workflow-name}/`
 **Location:** {output-path}
 **Files created:**
 - workflow.md
-- steps/step-01-init.md (continuable only)
-- steps/step-01b-continue.md (continuable only)
-- steps/step-01-{name}.md (single-session only)
-- steps/step-02-{name}.md
+- steps-c/step-01-init.md (continuable only)
+- steps-c/step-01b-continue.md (continuable only)
+- steps-c/step-01-{name}.md (single-session only)
+- steps-c/step-02-{name}.md
 - ...
 
 **To run this workflow:** `/workflow` → select the new workflow
@@ -348,7 +355,7 @@ Generated workflows must follow BMB architecture:
 ├── templates/           # Output templates (if doc-producing)
 │   └── output-template.md
 ├── data/               # Reference data (if needed)
-└── steps/
+└── steps-c/
     ├── step-01-init.md
     ├── step-01b-continue.md
     ├── step-02-{name}.md
@@ -361,7 +368,7 @@ Generated workflows must follow BMB architecture:
 ├── workflow.md
 ├── templates/           # Output templates (if doc-producing)
 ├── data/               # Reference data (if needed)
-└── steps/
+└── steps-c/
     ├── step-01-{name}.md
     ├── step-02-{name}.md
     └── step-{N}-completion.md
@@ -391,8 +398,8 @@ web_bundle: false
 Load config from {project-root}/_bmad/bmb/config.yaml
 
 ### 2. First Step Execution
-If continuable: Load, read fully, execute `./steps/step-01-init.md`
-If single-session: Load, read fully, execute `./steps/step-01-{name}.md`
+If continuable: Load, read fully, execute `./steps-c/step-01-init.md`
+If single-session: Load, read fully, execute `./steps-c/step-01-{name}.md`
 ```
 
 ### Step File Structure
@@ -479,7 +486,7 @@ react-component-setup/
 ├── workflow.md
 ├── templates/
 │   └── output-template.md
-└── steps/
+└── steps-c/
     ├── step-01-init.md
     ├── step-01b-continue.md
     ├── step-02-requirements.md
